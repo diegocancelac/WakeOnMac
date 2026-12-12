@@ -68,6 +68,62 @@ final class DeviceDraftTests: XCTestCase {
         XCTAssertTrue(draft.validationErrors().isEmpty)
     }
 
+    private let localSubnets = [
+        IPv4Subnet(address: IPv4Address(192, 168, 1, 37), prefixLength: 24)!,
+        IPv4Subnet(address: IPv4Address(10, 0, 0, 5), prefixLength: 16)!,
+    ]
+
+    func testFillsBroadcastWhenAddingADevice() {
+        var draft = DeviceDraft(name: "PC", mac: "00:1A:2B:3C:4D:5E", ip: "192.168.1.20")
+        XCTAssertEqual(draft.fillBroadcastFromIP(localSubnets: localSubnets, lastSuggestion: nil), "192.168.1.255")
+        XCTAssertEqual(draft.broadcast, "192.168.1.255")
+    }
+
+    func testFillsBroadcastWhenEditingADeviceWithTheDefaultBroadcast() throws {
+        let device = Device(name: "PC", mac: try MACAddress(parsing: "00:1A:2B:3C:4D:5E"))
+        var draft = DeviceDraft(device)
+        XCTAssertEqual(draft.broadcast, "255.255.255.255")
+
+        draft.ip = "10.0.42.7"
+        XCTAssertEqual(draft.fillBroadcastFromIP(localSubnets: localSubnets, lastSuggestion: nil), "10.0.255.255")
+        XCTAssertEqual(draft.broadcast, "10.0.255.255")
+    }
+
+    func testKeepsFollowingTheIPAfterFillingIn() {
+        var draft = DeviceDraft(name: "PC", mac: "00:1A:2B:3C:4D:5E", ip: "192.168.1.20")
+        let first = draft.fillBroadcastFromIP(localSubnets: localSubnets, lastSuggestion: nil)
+        draft.ip = "10.0.0.9"
+        XCTAssertEqual(draft.fillBroadcastFromIP(localSubnets: localSubnets, lastSuggestion: first), "10.0.255.255")
+    }
+
+    func testNeverOverwritesABroadcastSetByHand() throws {
+        var device = Device(name: "PC", mac: try MACAddress(parsing: "00:1A:2B:3C:4D:5E"),
+                            ip: IPv4Address(192, 168, 1, 20), broadcast: IPv4Address(192, 168, 1, 127))
+        var draft = DeviceDraft(device)
+        draft.ip = "192.168.1.21"
+        XCTAssertNil(draft.fillBroadcastFromIP(localSubnets: localSubnets, lastSuggestion: nil))
+        XCTAssertEqual(draft.broadcast, "192.168.1.127")
+
+        // Typed by hand after a suggestion: no longer the suggestion, so kept.
+        device.broadcast = .limitedBroadcast
+        draft = DeviceDraft(device)
+        draft.ip = "192.168.1.22"
+        let suggestion = draft.fillBroadcastFromIP(localSubnets: localSubnets, lastSuggestion: nil)
+        draft.broadcast = "192.168.1.63"
+        draft.ip = "10.0.0.9"
+        XCTAssertNil(draft.fillBroadcastFromIP(localSubnets: localSubnets, lastSuggestion: suggestion))
+        XCTAssertEqual(draft.broadcast, "192.168.1.63")
+    }
+
+    func testLeavesBroadcastAloneWithoutALocalSubnetOrValidIP() {
+        var draft = DeviceDraft(name: "PC", mac: "00:1A:2B:3C:4D:5E", ip: "172.16.0.4", broadcast: "255.255.255.255")
+        XCTAssertNil(draft.fillBroadcastFromIP(localSubnets: localSubnets, lastSuggestion: nil))
+        XCTAssertEqual(draft.broadcast, "255.255.255.255")
+        draft.ip = "192.168.1."
+        XCTAssertNil(draft.fillBroadcastFromIP(localSubnets: localSubnets, lastSuggestion: nil))
+        XCTAssertEqual(draft.broadcast, "255.255.255.255")
+    }
+
     func testRoundTripFromDevice() throws {
         let device = try validDraft().validate().get()
         XCTAssertEqual(try DeviceDraft(device).validate(id: device.id).get(), device)
