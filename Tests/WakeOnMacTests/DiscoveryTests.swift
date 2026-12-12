@@ -94,11 +94,20 @@ final class DiscoveryWindowTests: XCTestCase {
 /// Reads the real ARP table of the machine running the tests.
 final class ARPTableTests: XCTestCase {
     func testKernelTableMatchesArpCommand() throws {
+        // Sending anything off the local network makes the kernel resolve
+        // the router's MAC address, so the table has at least one entry.
+        try? UDPWakeSender.send(Data([0]), to: IPv4Address(192, 0, 2, 1), port: 9)
+        Thread.sleep(forTimeInterval: 0.3)
+        guard !ARPTable.fromArpCommand().isEmpty else {
+            throw XCTSkip("the ARP table of this machine is empty, nothing to compare")
+        }
+
         // The table can change between the two reads; try a few times.
         var lastDifference = ""
         for _ in 0..<3 {
             let kernel = try XCTUnwrap(ARPTable.fromKernel(), "sysctl failed")
             let command = ARPTable.fromArpCommand()
+            XCTAssertFalse(kernel.isEmpty, "sysctl returned no entries")
             let kernelPairs = Set(kernel.map { "\($0.ip) \($0.mac)" })
             let commandPairs = Set(command.map { "\($0.ip) \($0.mac)" })
             if kernelPairs == commandPairs { return }
