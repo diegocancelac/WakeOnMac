@@ -13,9 +13,10 @@ struct DeviceEditorView: View {
     /// Errors are shown after the first attempt to save.
     @State private var showsErrors = false
     @State private var saveError: String?
-    /// The last broadcast address filled in automatically; while the field
-    /// still holds it, changing the IP updates it.
-    @State private var autoBroadcast: String
+    /// The last broadcast address filled in automatically (or prefilled
+    /// from discovery); while the field still holds it, changing the IP
+    /// updates it.
+    @State private var autoBroadcast: String?
 
     init(model: AppModel, device: Device?, prefill: DeviceDraft?, onClose: @escaping () -> Void) {
         self.model = model
@@ -23,7 +24,7 @@ struct DeviceEditorView: View {
         self.onClose = onClose
         let initial = device.map(DeviceDraft.init) ?? prefill ?? DeviceDraft()
         _draft = State(initialValue: initial)
-        _autoBroadcast = State(initialValue: device == nil ? initial.broadcast : "")
+        _autoBroadcast = State(initialValue: device == nil && !initial.broadcast.isEmpty ? initial.broadcast : nil)
     }
 
     private var errors: [DeviceValidationError] {
@@ -77,8 +78,11 @@ struct DeviceEditorView: View {
         }
         .padding(20)
         .fixedSize()
-        .onChange(of: draft.ip) { ip in
-            suggestBroadcast(for: ip)
+        .onChange(of: draft.ip) { _ in
+            if let filled = draft.fillBroadcastFromIP(localSubnets: NetworkInterfaces.localSubnets(),
+                                                      lastSuggestion: autoBroadcast) {
+                autoBroadcast = filled
+            }
         }
     }
 
@@ -153,16 +157,6 @@ struct DeviceEditorView: View {
         case .invalidStatusPort:
             return "Enter a port from 1 to 65535, or leave it empty."
         }
-    }
-
-    private func suggestBroadcast(for ip: String) {
-        guard draft.broadcast.trimmingCharacters(in: .whitespaces).isEmpty || draft.broadcast == autoBroadcast,
-              let address = IPv4Address(ip) else { return }
-        let suggestion = IPv4Subnet.suggestedBroadcast(for: address,
-                                                       localSubnets: NetworkInterfaces.localSubnets())
-        guard suggestion != .limitedBroadcast else { return }
-        draft.broadcast = suggestion.description
-        autoBroadcast = draft.broadcast
     }
 
     private func save() {

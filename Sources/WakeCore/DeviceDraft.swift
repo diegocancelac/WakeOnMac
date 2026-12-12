@@ -34,6 +34,26 @@ public struct DeviceDraft: Hashable, Sendable {
                   statusPort: device.statusPort.map(String.init) ?? "")
     }
 
+    /// Fills in the broadcast address from the IP, with the broadcast of
+    /// the local subnet that contains it, unless the user chose one.
+    ///
+    /// The field counts as not chosen when it is empty, holds the default
+    /// `255.255.255.255`, or still holds `lastSuggestion` (what this method
+    /// filled in before). Returns the address it filled in, or `nil` if it
+    /// left the field alone (no valid IP, or no local subnet contains it).
+    @discardableResult
+    public mutating func fillBroadcastFromIP(localSubnets: [IPv4Subnet], lastSuggestion: String?) -> String? {
+        let current = broadcast.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isChosen = !current.isEmpty
+            && current != IPv4Address.limitedBroadcast.description
+            && current != lastSuggestion
+        guard !isChosen, let address = IPv4Address(ip) else { return nil }
+        let suggestion = IPv4Subnet.suggestedBroadcast(for: address, localSubnets: localSubnets)
+        guard suggestion != .limitedBroadcast else { return nil }
+        broadcast = suggestion.description
+        return broadcast
+    }
+
     /// Every problem in the draft, in form order. Empty when it can be saved.
     public func validationErrors() -> [DeviceValidationError] {
         switch validate() {

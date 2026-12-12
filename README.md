@@ -17,9 +17,6 @@
 
 <p align="center"><a href="README.es.md">Leer en español</a></p>
 
-<!-- Screenshot: docs/panel.png, the panel open from the menu bar, with a few devices (made-up names and addresses). -->
-![The WakeOnMac panel in the menu bar](docs/panel.png)
-
 ## Features
 
 - **Wake with one click.** Sends a Wake-on-LAN magic packet to the device's broadcast address.
@@ -28,6 +25,13 @@
 - **Native and light.** A SwiftUI menu bar app with standard macOS controls. Nothing runs while the panel is closed: no timers, no polling, 0% CPU.
 - **English and Spanish.**
 - **Open at Login**, from the panel.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/panel.png" width="351" alt="The WakeOnMac panel in the menu bar">
+  <img src="docs/discovery.png" width="333" alt="The Discover Devices window">
+</p>
 
 ## Requirements
 
@@ -78,9 +82,6 @@ The magic packet is always sent to the broadcast address, never to the device's 
 Each device has a menu (**…**) to edit or delete it.
 
 ### Discovering devices
-
-<!-- Screenshot: docs/discovery.png, the Discover Devices window with a few results (made-up names and addresses). -->
-![The Discover Devices window](docs/discovery.png)
 
 **Discover Devices…** searches your local network for about three seconds. Only devices that are on can be found, so turn a device on before searching, or add it by hand. Devices already saved show the name you gave them.
 
