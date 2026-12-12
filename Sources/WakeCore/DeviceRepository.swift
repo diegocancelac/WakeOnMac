@@ -20,19 +20,32 @@ public struct DeviceRepository: Sendable {
             .appendingPathComponent("devices.json", isDirectory: false)
     }
 
-    /// Returns an empty list when the file does not exist yet.
+    /// Returns an empty list when the file does not exist yet. Any other
+    /// problem is reported as a `RepositoryError`, never as an empty list,
+    /// so that callers do not overwrite a file they could not read.
     public func load() throws -> [Device] {
         let data: Data
         do {
             data = try Data(contentsOf: fileURL)
         } catch CocoaError.fileReadNoSuchFile {
             return []
+        } catch {
+            throw RepositoryError.unreadable(String(describing: error))
         }
-        let file = try JSONDecoder().decode(StoredFile.self, from: data)
-        guard file.version <= Self.currentVersion else {
-            throw RepositoryError.unsupportedVersion(file.version)
+        let version: Int
+        do {
+            version = try JSONDecoder().decode(VersionHeader.self, from: data).version
+        } catch {
+            throw RepositoryError.corrupted(String(describing: error))
         }
-        return file.devices
+        guard version <= Self.currentVersion else {
+            throw RepositoryError.unsupportedVersion(version)
+        }
+        do {
+            return try JSONDecoder().decode(StoredFile.self, from: data).devices
+        } catch {
+            throw RepositoryError.corrupted(String(describing: error))
+        }
     }
 
     /// Writes atomically, creating the folder if needed.
@@ -45,8 +58,17 @@ public struct DeviceRepository: Sendable {
         try data.write(to: fileURL, options: .atomic)
     }
 
-    public enum RepositoryError: Error, Equatable {
+    public enum RepositoryError: Error, Equatable, Sendable {
+        /// The file exists but could not be read (for example, permissions).
+        case unreadable(String)
+        /// The file is not valid JSON or does not describe valid devices.
+        case corrupted(String)
+        /// The file was written by a newer version of the app.
         case unsupportedVersion(Int)
+    }
+
+    private struct VersionHeader: Decodable {
+        var version: Int
     }
 
     private struct StoredFile: Codable {

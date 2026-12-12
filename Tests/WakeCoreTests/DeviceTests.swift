@@ -145,3 +145,116 @@ final class DeviceRepositoryTests: XCTestCase {
         XCTAssertEqual(url.deletingLastPathComponent().lastPathComponent, "WakeOnMac")
     }
 }
+
+final class DeviceLibraryTests: XCTestCase {
+    private var directory: URL!
+    private var fileURL: URL { directory.appendingPathComponent("devices.json") }
+
+    override func setUpWithError() throws {
+        directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("WakeCoreTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    private func library() -> DeviceLibrary {
+        DeviceLibrary(repository: DeviceRepository(fileURL: fileURL))
+    }
+
+    private func sampleDevice(_ name: String = "NAS") -> Device {
+        Device(name: name, mac: MACAddress("02:11:22:33:44:55")!)
+    }
+
+    /// Every change must be refused and the file must keep its exact bytes.
+    private func assertReadOnly(_ library: inout DeviceLibrary, original: Data,
+                                file: StaticString = #filePath, line: UInt = #line) throws {
+        XCTAssertTrue(library.isReadOnly, file: file, line: line)
+        XCTAssertEqual(library.devices, [], file: file, line: line)
+        XCTAssertThrowsError(try library.upsert(sampleDevice()), file: file, line: line) {
+            guard case .readOnly = $0 as? DeviceLibraryError else {
+                return XCTFail("unexpected error \($0)", file: file, line: line)
+            }
+        }
+        XCTAssertThrowsError(try library.remove(id: UUID()), file: file, line: line)
+        XCTAssertEqual(try Data(contentsOf: fileURL), original, file: file, line: line)
+    }
+
+    func testMissingFileIsWritable() throws {
+        var library = library()
+        XCTAssertFalse(library.isReadOnly)
+        XCTAssertNil(library.loadFailure)
+        try library.upsert(sampleDevice())
+        XCTAssertEqual(try DeviceRepository(fileURL: fileURL).load(), library.devices)
+    }
+
+    func testCorruptedFileIsNeverOverwritten() throws {
+        let original = Data("{ this is not json".utf8)
+        try original.write(to: fileURL)
+        var library = library()
+        guard case .corrupted = library.loadFailure else { return XCTFail("\(String(describing: library.loadFailure))") }
+        try assertReadOnly(&library, original: original)
+    }
+
+    func testEmptyFileIsTreatedAsCorrupted() throws {
+        try Data().write(to: fileURL)
+        var library = library()
+        guard case .corrupted = library.loadFailure else { return XCTFail("\(String(describing: library.loadFailure))") }
+        try assertReadOnly(&library, original: Data())
+    }
+
+    func testInvalidDeviceEntryIsTreatedAsCorrupted() throws {
+        let original = Data(#"{"version":1,"devices":[{"id":"6F1C1D52-7A3A-4C47-9D0B-3E0F2C9B8A11","name":"PC","mac":"01:00:5E:00:00:FB"}]}"#.utf8)
+        try original.write(to: fileURL)
+        var library = library()
+        guard case .corrupted = library.loadFailure else { return XCTFail("\(String(describing: library.loadFailure))") }
+        try assertReadOnly(&library, original: original)
+    }
+
+    func testNewerVersionIsNeverOverwritten() throws {
+        let original = Data(#"{"version":2,"devices":[{"futureField":true}]}"#.utf8)
+        try original.write(to: fileURL)
+        var library = library()
+        XCTAssertEqual(library.loadFailure, .unsupportedVersion(2))
+        try assertReadOnly(&library, original: original)
+    }
+
+    func testReloadAfterRepairMakesItWritable() throws {
+        try Data("garbage".utf8).write(to: fileURL)
+        var library = library()
+        XCTAssertTrue(library.isReadOnly)
+
+        try DeviceRepository(fileURL: fileURL).save([sampleDevice("Repaired")])
+        library.reload()
+        XCTAssertFalse(library.isReadOnly)
+        XCTAssertEqual(library.devices.map(\.name), ["Repaired"])
+        try library.upsert(sampleDevice("Second"))
+        XCTAssertEqual(try DeviceRepository(fileURL: fileURL).load().map(\.name), ["Repaired", "Second"])
+    }
+
+    func testUpsertReplacesByIDAndKeepsOrder() throws {
+        var library = library()
+        let first = sampleDevice("First")
+        let second = sampleDevice("Second")
+        try library.upsert(first)
+        try library.upsert(second)
+        var renamed = first
+        renamed.name = "Renamed"
+        try library.upsert(renamed)
+        XCTAssertEqual(library.devices.map(\.name), ["Renamed", "Second"])
+        XCTAssertEqual(try DeviceRepository(fileURL: fileURL).load(), library.devices)
+    }
+
+    func testRemoveDeletesOnlyThatDevice() throws {
+        var library = library()
+        let first = sampleDevice("First")
+        let second = sampleDevice("Second")
+        try library.upsert(first)
+        try library.upsert(second)
+        try library.remove(id: first.id)
+        XCTAssertEqual(library.devices, [second])
+        XCTAssertEqual(try DeviceRepository(fileURL: fileURL).load(), [second])
+    }
+}
