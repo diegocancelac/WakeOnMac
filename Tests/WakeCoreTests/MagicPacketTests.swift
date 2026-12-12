@@ -27,9 +27,9 @@ final class MagicPacketTests: XCTestCase {
     }
 
     func testPacketMatchesReferenceBytes() throws {
-        let address = try XCTUnwrap(MACAddress("01:23:45:67:89:AB"))
+        let address = try XCTUnwrap(MACAddress("00:23:45:67:89:AB"))
         var reference = [UInt8](repeating: 0xFF, count: 6)
-        for _ in 0..<16 { reference += [0x01, 0x23, 0x45, 0x67, 0x89, 0xAB] }
+        for _ in 0..<16 { reference += [0x00, 0x23, 0x45, 0x67, 0x89, 0xAB] }
         XCTAssertEqual([UInt8](MagicPacket.make(for: address)), reference)
     }
 }

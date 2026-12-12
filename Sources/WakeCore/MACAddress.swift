@@ -11,22 +11,49 @@ import Foundation
 /// - `AABBCCDDEEFF`
 ///
 /// The canonical form is upper case with colons: `AA:BB:CC:DD:EE:FF`.
+/// Only unicast addresses are accepted: a magic packet must name one network card.
 public struct MACAddress: Hashable, Sendable {
     public static let byteCount = 6
 
     public let bytes: [UInt8]
 
+    /// Why a string or byte sequence is not a usable device address.
+    public enum ParseError: Error, Equatable, Sendable {
+        /// Not one of the accepted formats, or not six bytes.
+        case invalidFormat
+        /// `00:00:00:00:00:00`.
+        case allZeros
+        /// `FF:FF:FF:FF:FF:FF`.
+        case broadcast
+        /// The least significant bit of the first octet is set (group address).
+        case multicast
+    }
+
     public init?(bytes: [UInt8]) {
-        guard bytes.count == Self.byteCount else { return nil }
-        guard !bytes.allSatisfy({ $0 == 0x00 }), !bytes.allSatisfy({ $0 == 0xFF }) else { return nil }
-        self.bytes = bytes
+        guard let address = try? MACAddress(validating: bytes) else { return nil }
+        self = address
     }
 
     public init?(_ string: String) {
+        guard let address = try? MACAddress(parsing: string) else { return nil }
+        self = address
+    }
+
+    /// Parses `string`, reporting why it was rejected.
+    public init(parsing string: String) throws {
         guard let bytes = Self.parse(string.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            return nil
+            throw ParseError.invalidFormat
         }
-        self.init(bytes: bytes)
+        try self.init(validating: bytes)
+    }
+
+    /// Accepts six bytes that form a unicast address, reporting why they were rejected.
+    public init(validating bytes: [UInt8]) throws {
+        guard bytes.count == Self.byteCount else { throw ParseError.invalidFormat }
+        if bytes.allSatisfy({ $0 == 0x00 }) { throw ParseError.allZeros }
+        if bytes.allSatisfy({ $0 == 0xFF }) { throw ParseError.broadcast }
+        if bytes[0] & 0x01 != 0 { throw ParseError.multicast }
+        self.bytes = bytes
     }
 
     /// Returns the canonical form of `string`, or `nil` if it is not a valid address.
