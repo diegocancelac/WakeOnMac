@@ -1,8 +1,21 @@
-# WakeOnMac
+<p align="center">
+  <img src="Resources/AppIcon.png" width="128" height="128" alt="Icono de WakeOnMac">
+</p>
 
-**Wake-on-LAN desde tu Mac.** Una pequeña app de código abierto para la barra de menús que despierta los equipos de tu red con un clic y muestra cuáles están encendidos.
+<h1 align="center">WakeOnMac</h1>
 
-[Read in English](README.md)
+<p align="center">Wake-on-LAN desde tu Mac: despierta los equipos de tu red con un clic desde la barra de menús.</p>
+
+<p align="center">
+  <a href="https://github.com/diegocancelac/WakeOnMac/releases/latest"><img src="https://img.shields.io/github/v/release/diegocancelac/WakeOnMac" alt="Latest release"></a>
+  <a href="https://github.com/diegocancelac/WakeOnMac/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/diegocancelac/WakeOnMac/ci.yml?branch=main&label=CI" alt="CI status"></a>
+  <a href="https://github.com/diegocancelac/WakeOnMac/releases"><img src="https://img.shields.io/github/downloads/diegocancelac/WakeOnMac/total" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/macOS-13%2B-black?logo=apple" alt="macOS 13+">
+  <img src="https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white" alt="Swift 5.9+">
+</p>
+
+<p align="center"><a href="README.md">Read in English</a></p>
 
 <!-- Captura: docs/panel.png, el panel abierto desde la barra de menús, con algunos equipos (nombres y direcciones inventados). -->
 ![El panel de WakeOnMac en la barra de menús](docs/panel.png)
