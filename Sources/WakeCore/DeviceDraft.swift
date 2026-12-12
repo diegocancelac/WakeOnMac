@@ -8,20 +8,20 @@ public struct DeviceDraft: Hashable, Sendable {
     public var mac: String
     public var ip: String
     public var broadcast: String
-    public var port: String
+    public var wakePort: String
     public var statusPort: String
 
     public init(name: String = "",
                 mac: String = "",
                 ip: String = "",
                 broadcast: String = "",
-                port: String = String(Device.defaultWakePort),
+                wakePort: String = String(Device.defaultWakePort),
                 statusPort: String = "") {
         self.name = name
         self.mac = mac
         self.ip = ip
         self.broadcast = broadcast
-        self.port = port
+        self.wakePort = wakePort
         self.statusPort = statusPort
     }
 
@@ -30,7 +30,7 @@ public struct DeviceDraft: Hashable, Sendable {
                   mac: device.mac.description,
                   ip: device.ip?.description ?? "",
                   broadcast: device.broadcast.description,
-                  port: String(device.port),
+                  wakePort: String(device.wakePort),
                   statusPort: device.statusPort.map(String.init) ?? "")
     }
 
@@ -75,8 +75,8 @@ public struct DeviceDraft: Hashable, Sendable {
         }
         if let ip, ip == broadcast { errors.append(.broadcastIsDeviceIP) }
 
-        let port = Self.port(self.port)
-        if port == nil { errors.append(.invalidPort) }
+        let wakePort = Self.port(self.wakePort)
+        if wakePort == nil { errors.append(.invalidWakePort) }
 
         var statusPort: UInt16?
         if !trimmed(self.statusPort).isEmpty {
@@ -84,11 +84,11 @@ public struct DeviceDraft: Hashable, Sendable {
             if statusPort == nil { errors.append(.invalidStatusPort) }
         }
 
-        guard errors.isEmpty, let mac, let port else {
+        guard errors.isEmpty, let mac, let wakePort else {
             return .failure(DeviceValidationFailure(errors: errors))
         }
         return .success(Device(id: id, name: name, mac: mac, ip: ip,
-                               broadcast: broadcast, port: port, statusPort: statusPort))
+                               broadcast: broadcast, wakePort: wakePort, statusPort: statusPort))
     }
 
     private func trimmed(_ string: String) -> String {
@@ -117,7 +117,7 @@ public enum DeviceValidationError: Error, Hashable, Sendable {
     case invalidBroadcast
     /// The magic packet must go to a broadcast address, not to the device.
     case broadcastIsDeviceIP
-    case invalidPort
+    case invalidWakePort
     case invalidStatusPort
 }
 

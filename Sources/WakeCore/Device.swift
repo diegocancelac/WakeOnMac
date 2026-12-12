@@ -18,7 +18,7 @@ public struct Device: Identifiable, Hashable, Codable, Sendable {
     /// Destination of the magic packet.
     public var broadcast: IPv4Address
     /// UDP port of the magic packet.
-    public var port: UInt16
+    public var wakePort: UInt16
     /// TCP port tried when the device does not answer ping (for example 3389
     /// on Windows, which blocks ping by default).
     public var statusPort: UInt16?
@@ -28,19 +28,19 @@ public struct Device: Identifiable, Hashable, Codable, Sendable {
                 mac: MACAddress,
                 ip: IPv4Address? = nil,
                 broadcast: IPv4Address = .limitedBroadcast,
-                port: UInt16 = Device.defaultWakePort,
+                wakePort: UInt16 = Device.defaultWakePort,
                 statusPort: UInt16? = nil) {
         self.id = id
         self.name = name
         self.mac = mac
         self.ip = ip
         self.broadcast = broadcast
-        self.port = port
+        self.wakePort = wakePort
         self.statusPort = statusPort
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, mac, ip, broadcast, port, statusPort
+        case id, name, mac, ip, broadcast, wakePort, statusPort
     }
 
     public init(from decoder: Decoder) throws {
@@ -50,7 +50,7 @@ public struct Device: Identifiable, Hashable, Codable, Sendable {
         mac = try container.decode(MACAddress.self, forKey: .mac)
         ip = try container.decodeIfPresent(IPv4Address.self, forKey: .ip)
         broadcast = try container.decodeIfPresent(IPv4Address.self, forKey: .broadcast) ?? .limitedBroadcast
-        port = try container.decodeIfPresent(UInt16.self, forKey: .port) ?? Self.defaultWakePort
+        wakePort = try container.decodeIfPresent(UInt16.self, forKey: .wakePort) ?? Self.defaultWakePort
         statusPort = try container.decodeIfPresent(UInt16.self, forKey: .statusPort)
     }
 }

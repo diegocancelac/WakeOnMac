@@ -7,7 +7,7 @@ import XCTest
 final class DeviceDraftTests: XCTestCase {
     private func validDraft() -> DeviceDraft {
         DeviceDraft(name: " Office PC ", mac: "00-1a-2b-3c-4d-5e", ip: "192.168.1.20",
-                    broadcast: "192.168.1.255", port: "9", statusPort: "3389")
+                    broadcast: "192.168.1.255", wakePort: "9", statusPort: "3389")
     }
 
     func testValidDraftBuildsNormalizedDevice() throws {
@@ -18,7 +18,7 @@ final class DeviceDraftTests: XCTestCase {
         XCTAssertEqual(device.mac.description, "00:1A:2B:3C:4D:5E")
         XCTAssertEqual(device.ip, IPv4Address(192, 168, 1, 20))
         XCTAssertEqual(device.broadcast, IPv4Address(192, 168, 1, 255))
-        XCTAssertEqual(device.port, 9)
+        XCTAssertEqual(device.wakePort, 9)
         XCTAssertEqual(device.statusPort, 3389)
         XCTAssertTrue(validDraft().validationErrors().isEmpty)
     }
@@ -28,15 +28,15 @@ final class DeviceDraftTests: XCTestCase {
         let device = try draft.validate().get()
         XCTAssertNil(device.ip)
         XCTAssertEqual(device.broadcast, .limitedBroadcast)
-        XCTAssertEqual(device.port, 9)
+        XCTAssertEqual(device.wakePort, 9)
         XCTAssertNil(device.statusPort)
     }
 
     func testReportsEveryError() {
         let draft = DeviceDraft(name: "  ", mac: "01:00:5E:00:00:FB", ip: "300.1.1.1",
-                                broadcast: "nope", port: "0", statusPort: "70000")
+                                broadcast: "nope", wakePort: "0", statusPort: "70000")
         XCTAssertEqual(draft.validationErrors(), [
-            .emptyName, .invalidMAC(.multicast), .invalidIP, .invalidBroadcast, .invalidPort, .invalidStatusPort,
+            .emptyName, .invalidMAC(.multicast), .invalidIP, .invalidBroadcast, .invalidWakePort, .invalidStatusPort,
         ])
     }
 
@@ -60,11 +60,11 @@ final class DeviceDraftTests: XCTestCase {
     func testRejectsMalformedPorts() {
         for port in ["", "-1", "+9", "9a", "65536"] {
             var draft = validDraft()
-            draft.port = port
-            XCTAssertEqual(draft.validationErrors(), [.invalidPort], port)
+            draft.wakePort = port
+            XCTAssertEqual(draft.validationErrors(), [.invalidWakePort], port)
         }
         var draft = validDraft()
-        draft.port = "65535"
+        draft.wakePort = "65535"
         XCTAssertTrue(draft.validationErrors().isEmpty)
     }
 
@@ -113,7 +113,7 @@ final class DeviceRepositoryTests: XCTestCase {
                                       ip: IPv4Address(10, 0, 0, 2))])
         let json = try String(contentsOf: repository().fileURL, encoding: .utf8)
         for fragment in [#""version" : 1"#, #""mac" : "02:11:22:33:44:55""#, #""ip" : "10.0.0.2""#,
-                         #""broadcast" : "255.255.255.255""#, #""port" : 9"#, #""name" : "NAS""#] {
+                         #""broadcast" : "255.255.255.255""#, #""wakePort" : 9"#, #""name" : "NAS""#] {
             XCTAssertTrue(json.contains(fragment), "missing \(fragment) in \(json)")
         }
     }
@@ -127,7 +127,7 @@ final class DeviceRepositoryTests: XCTestCase {
         XCTAssertEqual(device.mac.description, "00:1A:2B:3C:4D:5E")
         XCTAssertNil(device.ip)
         XCTAssertEqual(device.broadcast, .limitedBroadcast)
-        XCTAssertEqual(device.port, 9)
+        XCTAssertEqual(device.wakePort, 9)
     }
 
     func testRejectsNewerFileVersion() throws {

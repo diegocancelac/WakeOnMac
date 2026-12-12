@@ -53,7 +53,7 @@ final class UDPWakeSenderTests: XCTestCase {
         let receiver = try LoopbackReceiver()
         let mac = try MACAddress(parsing: "00:1A:2B:3C:4D:5E")
         let device = Device(name: "Test", mac: mac, ip: IPv4Address(192, 0, 2, 1),
-                            broadcast: IPv4Address(127, 0, 0, 1), port: receiver.port)
+                            broadcast: IPv4Address(127, 0, 0, 1), wakePort: receiver.port)
 
         try await UDPWakeSender(repeatCount: 3, interval: .milliseconds(1)).wake(device)
 

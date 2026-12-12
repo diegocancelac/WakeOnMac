@@ -23,7 +23,7 @@ public struct UDPWakeSender: WakeSender {
         let packet = MagicPacket.make(for: device.mac)
         for attempt in 0..<repeatCount {
             if attempt > 0 { try await Task.sleep(for: interval) }
-            try Self.send(packet, to: device.broadcast, port: device.port)
+            try Self.send(packet, to: device.broadcast, port: device.wakePort)
         }
     }
 
