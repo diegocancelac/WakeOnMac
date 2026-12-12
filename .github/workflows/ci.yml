@@ -32,6 +32,8 @@ jobs:
     name: Build (macOS)
     needs: linux-tests
     runs-on: macos-15
+    permissions:
+      contents: write # publish the release on v* tags
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode 16.2
@@ -44,5 +46,39 @@ jobs:
         run: |
           plutil -lint Resources/*.lproj/*.strings
           python3 scripts/check-localizations.py
+      - name: Set version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            tag_version="${GITHUB_REF_NAME#v}"
+            echo "VERSION=${tag_version%%-*}" >> "$GITHUB_ENV"
+            echo "DMG_NAME=WakeOnMac-$tag_version" >> "$GITHUB_ENV"
+          else
+            echo "VERSION=0.0.0" >> "$GITHUB_ENV"
+            echo "DMG_NAME=WakeOnMac-dev-${GITHUB_SHA:0:7}" >> "$GITHUB_ENV"
+          fi
+          echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
       - name: Build app
-        run: swift build -c release --product WakeOnMac
+        run: scripts/build-app.sh
+      - name: Install create-dmg
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install create-dmg
+      - name: Build DMG
+        run: scripts/make-dmg.sh
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.DMG_NAME }}
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.dmg \
+            --title "WakeOnMac ${GITHUB_REF_NAME#v}" \
+            --generate-notes \
+            --verify-tag
