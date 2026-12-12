@@ -3,7 +3,8 @@
 """Checks that every user-facing string in the app has a Spanish translation.
 
 The app uses the English text as localization keys. This script collects
-string literals passed to Text, Button, TextField, MenuRowButton, help,
+string literals passed to Text, Button, TextField, MenuRowButton, the editor's
+fieldRow, sectionHeader and footnote helpers, help,
 String(localized:) and returned as messages, turns interpolations into %@,
 and compares them with es.lproj/Localizable.strings. It also reports
 translations that are no longer used.
@@ -17,7 +18,7 @@ SOURCES = ROOT / "Sources" / "WakeOnMac"
 STRINGS = ROOT / "Resources" / "es.lproj" / "Localizable.strings"
 
 LITERAL = re.compile(
-    r'\b(?:Text|Button|TextField|MenuRowButton|help|localized:|return)\s*\(?\s*'
+    r'\b(?:Text|Button|TextField|MenuRowButton|fieldRow|sectionHeader|footnote|help|localized:|return)\s*\(?\s*'
     r'"((?:[^"\\]|\\\((?:[^()]|\([^()]*\))*\)|\\.)*)"'
 )
 INTERPOLATION = re.compile(r'\\\((?:[^()]|\([^()]*\))*\)')

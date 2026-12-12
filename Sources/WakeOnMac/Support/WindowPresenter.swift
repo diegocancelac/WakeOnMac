@@ -33,6 +33,9 @@ final class WindowPresenter {
             windows[id] = window
         }
         window.title = title
+        // The content must have a height of its own (no scrolling Form at
+        // the root); the window takes exactly the size it asks for.
+        window.setContentSize(controller.view.fittingSize)
         if !window.isVisible {
             window.center()
         }

@@ -30,53 +30,40 @@ struct DeviceEditorView: View {
         showsErrors ? draft.validationErrors() : []
     }
 
+    /// Width of the field column, so that long help and error texts wrap
+    /// instead of widening the window.
+    private let fieldWidth: CGFloat = 280
+
+    // A Grid rather than a grouped Form: a grouped Form scrolls, so it has
+    // no height of its own and an AppKit window sized from its content
+    // collapses to the buttons.
     var body: some View {
-        VStack(spacing: 0) {
-            Form {
-                Section {
-                    TextField("Name", text: $draft.name, prompt: Text("Office PC"))
-                    fieldErrors([.emptyName])
-                    TextField("MAC address", text: $draft.mac, prompt: Text(verbatim: "AA:BB:CC:DD:EE:FF"))
-                    fieldErrors(macErrors)
-                }
+        VStack(alignment: .leading, spacing: 16) {
+            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 10) {
+                fieldRow("Name", text: $draft.name, prompt: Text("Office PC"), errors: [.emptyName])
+                fieldRow("MAC address", text: $draft.mac, prompt: Text(verbatim: "AA:BB:CC:DD:EE:FF"),
+                         errors: macErrors)
 
-                Section {
-                    TextField("Broadcast address", text: $draft.broadcast,
-                              prompt: Text(verbatim: IPv4Address.limitedBroadcast.description))
-                    fieldErrors([.invalidBroadcast, .broadcastIsDeviceIP])
-                    TextField("Port", text: $draft.wakePort, prompt: Text(verbatim: String(Device.defaultWakePort)))
-                    fieldErrors([.invalidWakePort])
-                } header: {
-                    Text("Wake")
-                } footer: {
-                    Text("The magic packet is sent to this broadcast address, never to the device’s IP address.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                sectionHeader("Wake")
+                fieldRow("Broadcast address", text: $draft.broadcast,
+                         prompt: Text(verbatim: IPv4Address.limitedBroadcast.description),
+                         errors: [.invalidBroadcast, .broadcastIsDeviceIP])
+                fieldRow("Port", text: $draft.wakePort, prompt: Text(verbatim: String(Device.defaultWakePort)),
+                         errors: [.invalidWakePort])
+                footnote("The magic packet is sent to this broadcast address, never to the device’s IP address.")
 
-                Section {
-                    TextField("IP address", text: $draft.ip, prompt: Text("Optional"))
-                    fieldErrors([.invalidIP])
-                    TextField("TCP port", text: $draft.statusPort, prompt: Text("Optional, for example 3389"))
-                    fieldErrors([.invalidStatusPort])
-                } header: {
-                    Text("Status")
-                } footer: {
-                    Text("Used to show whether the device is on. If it does not answer ping, the TCP port is tried.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                sectionHeader("Status")
+                fieldRow("IP address", text: $draft.ip, prompt: Text("Optional"), errors: [.invalidIP])
+                fieldRow("TCP port", text: $draft.statusPort, prompt: Text("Optional, for example 3389"),
+                         errors: [.invalidStatusPort])
+                footnote("Used to show whether the device is on. If it does not answer ping, the TCP port is tried.")
             }
-            .formStyle(.grouped)
 
             if let saveError {
                 Text(saveError)
                     .font(.callout)
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 20)
             }
 
             HStack {
@@ -86,12 +73,47 @@ struct DeviceEditorView: View {
                 Button("Save", action: save)
                     .keyboardShortcut(.defaultAction)
             }
-            .padding([.horizontal, .bottom], 20)
-            .padding(.top, 8)
         }
-        .frame(width: 440)
+        .padding(20)
+        .fixedSize()
         .onChange(of: draft.ip) { ip in
             suggestBroadcast(for: ip)
+        }
+    }
+
+    private func fieldRow(_ label: LocalizedStringKey, text: Binding<String>, prompt: Text,
+                          errors kinds: [DeviceValidationError]) -> some View {
+        GridRow {
+            Text(label)
+                .gridColumnAlignment(.trailing)
+            VStack(alignment: .leading, spacing: 4) {
+                TextField(label, text: text, prompt: prompt)
+                    .labelsHidden()
+                    .textFieldStyle(.roundedBorder)
+                fieldErrors(kinds)
+            }
+            .frame(width: fieldWidth, alignment: .leading)
+        }
+    }
+
+    private func sectionHeader(_ title: LocalizedStringKey) -> some View {
+        GridRow {
+            Text(title)
+                .font(.headline)
+                .gridCellColumns(2)
+                .padding(.top, 8)
+        }
+    }
+
+    private func footnote(_ text: LocalizedStringKey) -> some View {
+        GridRow {
+            Color.clear
+                .gridCellUnsizedAxes([.horizontal, .vertical])
+            Text(text)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: fieldWidth, alignment: .leading)
         }
     }
 
