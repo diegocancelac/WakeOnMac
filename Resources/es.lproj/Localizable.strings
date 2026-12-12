@@ -69,7 +69,7 @@
 "The device list was saved by a newer version of WakeOnMac." = "La lista de equipos se guardó con una versión más reciente de WakeOnMac.";
 "The MAC address is needed to wake the device." = "Hace falta la dirección MAC para despertar el equipo.";
 "The magic packet is sent to this broadcast address, never to the device’s IP address." = "El paquete mágico se envía a esta dirección de broadcast, nunca a la IP del equipo.";
-"This is a multicast address. Enter the MAC address of the device’s network card." = "Es una dirección multicast. Introduce la MAC de la tarjeta de red del equipo.";
+"This is a multicast address. Enter the MAC address of the device’s network card." = "Es una dirección multicast. Introduce la dirección MAC de la tarjeta de red del equipo.";
 "This MAC address does not belong to a network card." = "Esta dirección MAC no corresponde a una tarjeta de red.";
 "Tried when the device does not answer ping. Windows blocks ping by default; port 3389 (Remote Desktop) usually answers." = "Se prueba si el equipo no responde al ping. Windows bloquea el ping por defecto; el puerto 3389 (Escritorio remoto) suele responder.";
 "Try Again" = "Reintentar";
