@@ -15,3 +15,10 @@ let package = Package(
         .testTarget(name: "WakeCoreTests", dependencies: ["WakeCore"]),
     ]
 )
+
+// The menu bar app needs AppKit and SwiftUI, so it is only added on macOS.
+// This keeps `swift test` working on Linux for WakeCore.
+#if os(macOS)
+package.products.append(.executable(name: "WakeOnMac", targets: ["WakeOnMac"]))
+package.targets.append(.executableTarget(name: "WakeOnMac", dependencies: ["WakeCore"]))
+#endif
