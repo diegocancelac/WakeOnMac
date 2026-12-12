@@ -43,4 +43,9 @@ final class WindowPresenter {
     func close(id: ID) {
         windows[id]?.close()
     }
+
+    /// The window for `id`, if it was ever shown. Used by tests.
+    func window(for id: ID) -> NSWindow? {
+        windows[id]
+    }
 }

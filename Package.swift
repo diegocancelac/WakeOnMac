@@ -20,5 +20,8 @@ let package = Package(
 // This keeps `swift test` working on Linux for WakeCore.
 #if os(macOS)
 package.products.append(.executable(name: "WakeOnMac", targets: ["WakeOnMac"]))
-package.targets.append(.executableTarget(name: "WakeOnMac", dependencies: ["WakeCore"]))
+package.targets.append(contentsOf: [
+    .executableTarget(name: "WakeOnMac", dependencies: ["WakeCore"]),
+    .testTarget(name: "WakeOnMacTests", dependencies: ["WakeOnMac", "WakeCore"]),
+])
 #endif
