@@ -43,6 +43,8 @@ struct DeviceEditorView: View {
                 fieldRow("Name", text: $draft.name, prompt: Text("Office PC"), errors: [.emptyName])
                 fieldRow("MAC address", text: $draft.mac, prompt: Text(verbatim: "AA:BB:CC:DD:EE:FF"),
                          errors: macErrors)
+                fieldRow("IP address", text: $draft.ip, prompt: Text("Optional"), errors: [.invalidIP])
+                footnote("Used to show whether the device is on and to fill in the broadcast address.")
 
                 sectionHeader("Wake")
                 fieldRow("Broadcast address", text: $draft.broadcast,
@@ -53,10 +55,9 @@ struct DeviceEditorView: View {
                 footnote("The magic packet is sent to this broadcast address, never to the device’s IP address.")
 
                 sectionHeader("Status")
-                fieldRow("IP address", text: $draft.ip, prompt: Text("Optional"), errors: [.invalidIP])
                 fieldRow("TCP port", text: $draft.statusPort, prompt: Text("Optional, for example 3389"),
                          errors: [.invalidStatusPort])
-                footnote("Used to show whether the device is on. If it does not answer ping, the TCP port is tried.")
+                footnote("Tried when the device does not answer ping. Windows blocks ping by default; port 3389 (Remote Desktop) usually answers.")
             }
 
             if let saveError {

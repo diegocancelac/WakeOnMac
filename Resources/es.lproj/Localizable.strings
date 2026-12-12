@@ -39,6 +39,7 @@
 "Show in Finder" = "Mostrar en el Finder";
 "Status" = "Estado";
 "TCP port" = "Puerto TCP";
+"Tried when the device does not answer ping. Windows blocks ping by default; port 3389 (Remote Desktop) usually answers." = "Se prueba si el equipo no responde al ping. Windows bloquea el ping por defecto; el puerto 3389 (Escritorio remoto) suele responder.";
 "The broadcast address must be different from the device’s IP address." = "La dirección de broadcast debe ser distinta de la IP del equipo.";
 "The device is removed from WakeOnMac. This cannot be undone." = "El equipo se eliminará de WakeOnMac. Esta acción no se puede deshacer.";
 "The device list file could not be opened." = "No se ha podido abrir el archivo con la lista de equipos.";
@@ -48,6 +49,6 @@
 "This MAC address does not belong to a network card." = "Esta dirección MAC no corresponde a una tarjeta de red.";
 "This is a multicast address. Enter the MAC address of the device’s network card." = "Es una dirección multicast. Introduce la MAC de la tarjeta de red del equipo.";
 "Try Again" = "Reintentar";
-"Used to show whether the device is on. If it does not answer ping, the TCP port is tried." = "Se usa para mostrar si el equipo está encendido. Si no responde al ping, se prueba el puerto TCP.";
+"Used to show whether the device is on and to fill in the broadcast address." = "Se usa para mostrar si el equipo está encendido y para rellenar la dirección de broadcast.";
 "Wake" = "Despertar";
 "WakeOnMac will not change the file until it can be read." = "WakeOnMac no modificará el archivo hasta que pueda leerlo.";
