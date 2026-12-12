@@ -36,12 +36,16 @@ struct PanelView: View {
 
             Divider().padding(.vertical, 4)
 
+            OpenAtLoginRow(loginItem: model.loginItem)
+
+            Divider().padding(.vertical, 4)
+
             MenuRowButton("Quit WakeOnMac", shortcut: "Q") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
         }
         .padding(6)
         .frame(width: 300)
-        .background(PanelOpenObserver { model.refreshStatus() })
+        .background(PanelOpenObserver { model.panelOpened() })
     }
 
     @ViewBuilder
@@ -146,5 +150,31 @@ private struct NoticeView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .transition(.opacity)
+    }
+}
+
+private struct OpenAtLoginRow: View {
+    @EnvironmentObject private var model: AppModel
+    @ObservedObject var loginItem: LoginItem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle(isOn: Binding(get: { loginItem.isEnabled || loginItem.needsApproval },
+                                 set: { model.setOpenAtLogin($0) })) {
+                Text("Open at Login")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .toggleStyle(.switch)
+            .controlSize(.mini)
+            .disabled(!loginItem.isAvailable)
+
+            if loginItem.needsApproval {
+                Button("Allow in System Settings…") { loginItem.openSystemSettings() }
+                    .buttonStyle(.link)
+                    .font(.caption)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
     }
 }

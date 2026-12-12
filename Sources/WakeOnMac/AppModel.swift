@@ -25,6 +25,7 @@ final class AppModel: ObservableObject {
 
     let windows = WindowPresenter()
     let discovery: DiscoveryModel
+    let loginItem = LoginItem()
 
     private var library: DeviceLibrary
     private let sender: any WakeSender
@@ -153,6 +154,22 @@ final class AppModel: ObservableObject {
     func openLocalNetworkSettings() {
         let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork")!
         NSWorkspace.shared.open(url)
+    }
+
+    // MARK: Panel
+
+    /// Called each time the panel opens.
+    func panelOpened() {
+        loginItem.refresh()
+        refreshStatus()
+    }
+
+    func setOpenAtLogin(_ enabled: Bool) {
+        do {
+            try loginItem.setEnabled(enabled)
+        } catch {
+            show(String(localized: "Could not change Open at Login: \(error.localizedDescription)"), isError: true)
+        }
     }
 
     // MARK: Windows

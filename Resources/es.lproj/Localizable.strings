@@ -6,9 +6,11 @@
 "Add this device" = "Añadir este equipo";
 "Added" = "Añadido";
 "Add…" = "Añadir…";
+"Allow in System Settings…" = "Permitir en Ajustes del Sistema…";
 "Broadcast address" = "Dirección de broadcast";
 "Cancel" = "Cancelar";
 "Changes are disabled because the device list could not be read." = "Los cambios están desactivados porque no se ha podido leer la lista de equipos.";
+"Could not change Open at Login: %@" = "No se ha podido cambiar «Abrir al iniciar sesión»: %@";
 "Could not delete “%@”." = "No se ha podido eliminar «%@».";
 "Could not save the device: %@" = "No se ha podido guardar el equipo: %@";
 "Could not send the packet to %@." = "No se ha podido enviar el paquete a %@.";
@@ -44,6 +46,7 @@
 "Off" = "Apagado";
 "Office PC" = "PC de la oficina";
 "On" = "Encendido";
+"Open at Login" = "Abrir al iniciar sesión";
 "Open Local Network Settings…" = "Abrir los ajustes de Red local…";
 "Optional" = "Opcional";
 "Optional, for example 3389" = "Opcional, por ejemplo 3389";
