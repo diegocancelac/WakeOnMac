@@ -78,34 +78,55 @@ struct DiscoveryView: View {
     }
 }
 
+/// The two lines shown for a device found on the network.
+struct DiscoveryRowLabels: Equatable {
+    let title: String
+    let subtitle: String
+
+    init(title: String, subtitle: String) {
+        self.title = title
+        self.subtitle = subtitle
+    }
+
+    /// The saved name wins over the host name; without a name the IP is the
+    /// title, and the subtitle does not repeat it.
+    init(device: DiscoveredDevice, saved: Device?) {
+        let mac = device.mac?.description ?? String(localized: "MAC address unknown")
+        if let name = saved?.name ?? device.displayName {
+            title = name
+            subtitle = "\(device.ip)  ·  \(mac)"
+        } else {
+            title = device.ip.description
+            subtitle = mac
+        }
+    }
+}
+
+extension DiscoveredDevice {
+    /// The saved device with the same MAC address, or else the same IP.
+    func savedMatch(in devices: [Device]) -> Device? {
+        if let mac, let match = devices.first(where: { $0.mac == mac }) { return match }
+        return devices.first { $0.ip == ip }
+    }
+}
+
 private struct DiscoveryRow: View {
     let device: DiscoveredDevice
     @ObservedObject var model: AppModel
 
-    private var isSaved: Bool {
-        model.devices.contains { saved in
-            if let mac = device.mac, saved.mac == mac { return true }
-            return saved.ip == device.ip
-        }
-    }
-
     var body: some View {
+        let saved = device.savedMatch(in: model.devices)
+        let labels = DiscoveryRowLabels(device: device, saved: saved)
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: device.displayName ?? device.ip.description)
+                Text(verbatim: labels.title)
                     .lineLimit(1)
-                Group {
-                    if let mac = device.mac {
-                        Text(verbatim: "\(device.ip)  ·  \(mac)")
-                    } else {
-                        Text("\(device.ip.description)  ·  MAC address unknown")
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                Text(verbatim: labels.subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Spacer()
-            if isSaved {
+            if saved != nil {
                 Text("Added")
                     .foregroundStyle(.secondary)
             } else {

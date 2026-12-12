@@ -71,6 +71,27 @@ final class DiscoveryWindowTests: XCTestCase {
         }
     }
 
+    func testRowLabels() throws {
+        let mac = try MACAddress(parsing: "00:1A:2B:3C:4D:5E")
+        let named = DiscoveredDevice(ip: IPv4Address(192, 168, 1, 20), mac: mac, hostname: "nas.local.", subnet: lan)
+        let unnamed = DiscoveredDevice(ip: IPv4Address(192, 168, 1, 21), mac: mac, hostname: nil, subnet: lan)
+        let noMAC = DiscoveredDevice(ip: IPv4Address(192, 168, 1, 30), mac: nil, hostname: nil, subnet: lan)
+
+        XCTAssertEqual(DiscoveryRowLabels(device: named, saved: nil),
+                       .init(title: "nas", subtitle: "192.168.1.20  ·  00:1A:2B:3C:4D:5E"))
+        XCTAssertEqual(DiscoveryRowLabels(device: unnamed, saved: nil),
+                       .init(title: "192.168.1.21", subtitle: "00:1A:2B:3C:4D:5E"), "the IP is not repeated")
+        XCTAssertEqual(DiscoveryRowLabels(device: noMAC, saved: nil),
+                       .init(title: "192.168.1.30", subtitle: "MAC address unknown"))
+
+        let saved = Device(name: "Living room NAS", mac: mac)
+        XCTAssertEqual(named.savedMatch(in: [saved]), saved, "matched by MAC")
+        XCTAssertEqual(DiscoveryRowLabels(device: unnamed, saved: saved),
+                       .init(title: "Living room NAS", subtitle: "192.168.1.21  ·  00:1A:2B:3C:4D:5E"))
+        let byIP = Device(name: "Printer", mac: try MACAddress(parsing: "02:00:00:00:00:01"), ip: IPv4Address(192, 168, 1, 30))
+        XCTAssertEqual(noMAC.savedMatch(in: [saved, byIP]), byIP, "matched by IP when the MAC is unknown")
+    }
+
     func testIgnoresASecondSearchWhileOneRuns() async throws {
         let first = try XCTUnwrap(model.discovery.scan())
         XCTAssertNil(model.discovery.scan())

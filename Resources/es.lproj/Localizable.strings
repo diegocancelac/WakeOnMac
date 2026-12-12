@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-"%@  ·  MAC address unknown" = "%@  ·  dirección MAC desconocida";
 "Add by Hand…" = "Añadir a mano…";
 "Add Device" = "Añadir equipo";
 "Add Device…" = "Añadir equipo…";
@@ -34,6 +33,7 @@
 "Enter an IPv4 broadcast address such as 192.168.1.255." = "Introduce una dirección de broadcast IPv4 como 192.168.1.255.";
 "IP address" = "Dirección IP";
 "MAC address" = "Dirección MAC";
+"MAC address unknown" = "Dirección MAC desconocida";
 "More" = "Más";
 "Name" = "Nombre";
 "No devices found." = "No se han encontrado equipos.";
