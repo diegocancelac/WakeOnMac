@@ -24,6 +24,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var isRefreshing = false
 
     let windows = WindowPresenter()
+    let discovery: DiscoveryModel
 
     private var library: DeviceLibrary
     private let sender: any WakeSender
@@ -32,7 +33,9 @@ final class AppModel: ObservableObject {
 
     init(repository: DeviceRepository = DeviceRepository(fileURL: AppModel.defaultFileURL()),
          sender: any WakeSender = UDPWakeSender(),
-         statusChecker: any StatusChecking = StatusChecker()) {
+         statusChecker: any StatusChecking = StatusChecker(),
+         scanner: any SubnetScanning = SubnetScanner()) {
+        discovery = DiscoveryModel(scanner: scanner)
         self.sender = sender
         self.statusChecker = statusChecker
         library = DeviceLibrary(repository: repository)
@@ -162,6 +165,16 @@ final class AppModel: ObservableObject {
                 self?.windows.close(id: .editor)
             }
         }
+    }
+
+    /// Opens the Discover Devices window and starts a new search.
+    func showDiscovery() {
+        windows.show(id: .discovery, title: String(localized: "Discover Devices")) {
+            DiscoveryView(discovery: discovery, model: self) { [weak self] in
+                self?.windows.close(id: .discovery)
+            }
+        }
+        discovery.scan()
     }
 
     func confirmDelete(_ device: Device) {

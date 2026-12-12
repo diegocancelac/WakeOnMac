@@ -27,6 +27,7 @@ struct PanelView: View {
 
             MenuRowButton("Add Device…") { model.showEditor() }
                 .disabled(model.isReadOnly)
+            MenuRowButton("Discover Devices…") { model.showDiscovery() }
             MenuRowButton("Refresh Status", shortcut: "R", isBusy: model.isRefreshing) {
                 model.refreshStatus()
             }
