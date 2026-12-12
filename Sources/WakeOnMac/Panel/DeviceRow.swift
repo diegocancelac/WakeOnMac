@@ -9,6 +9,8 @@ struct DeviceRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
+            StatusIndicator(status: model.status(of: device))
+
             VStack(alignment: .leading, spacing: 1) {
                 Text(device.name)
                     .lineLimit(1)
@@ -17,7 +19,7 @@ struct DeviceRow: View {
                     if let ip = device.ip {
                         Text(verbatim: ip.description)
                     } else {
-                        Text("No IP address")
+                        Text("No IP address, status unknown")
                     }
                 }
                 .font(.caption)
@@ -47,5 +49,36 @@ struct DeviceRow: View {
         }
         .padding(.horizontal, 8)
         .frame(height: 40)
+    }
+}
+
+/// A dot in system colors: green when on, grey when off, an outline when
+/// the status is unknown or has not been checked yet.
+private struct StatusIndicator: View {
+    let status: DeviceStatus?
+
+    var body: some View {
+        Group {
+            switch status {
+            case .online:
+                Circle().fill(Color.green)
+            case .offline:
+                Circle().fill(Color.secondary.opacity(0.5))
+            case .unknown, nil:
+                Circle().strokeBorder(Color.secondary.opacity(0.6), lineWidth: 1)
+            }
+        }
+        .frame(width: 8, height: 8)
+        .help(label)
+        .accessibilityLabel(label)
+    }
+
+    private var label: Text {
+        switch status {
+        case .online: return Text("On")
+        case .offline: return Text("Off")
+        case .unknown: return Text("Unknown")
+        case nil: return Text("Not checked yet")
+        }
     }
 }

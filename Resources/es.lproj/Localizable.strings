@@ -25,7 +25,10 @@
 "MAC address" = "Dirección MAC";
 "More" = "Más";
 "Name" = "Nombre";
-"No IP address" = "Sin dirección IP";
+"No IP address, status unknown" = "Sin dirección IP, estado desconocido";
+"Not checked yet" = "Aún sin comprobar";
+"Off" = "Apagado";
+"On" = "Encendido";
 "No devices yet. Add one to wake it from here." = "Aún no hay equipos. Añade uno para despertarlo desde aquí.";
 "Office PC" = "PC de la oficina";
 "Open Local Network Settings…" = "Abrir los ajustes de Red local…";
@@ -34,6 +37,7 @@
 "Packet sent to %@" = "Paquete enviado a %@";
 "Port" = "Puerto";
 "Quit WakeOnMac" = "Salir de WakeOnMac";
+"Refresh Status" = "Actualizar estado";
 "Save" = "Guardar";
 "Send a magic packet to %@" = "Enviar un paquete mágico a %@";
 "Show in Finder" = "Mostrar en el Finder";
@@ -49,6 +53,7 @@
 "This MAC address does not belong to a network card." = "Esta dirección MAC no corresponde a una tarjeta de red.";
 "This is a multicast address. Enter the MAC address of the device’s network card." = "Es una dirección multicast. Introduce la MAC de la tarjeta de red del equipo.";
 "Try Again" = "Reintentar";
+"Unknown" = "Desconocido";
 "Used to show whether the device is on and to fill in the broadcast address." = "Se usa para mostrar si el equipo está encendido y para rellenar la dirección de broadcast.";
 "Wake" = "Despertar";
 "WakeOnMac will not change the file until it can be read." = "WakeOnMac no modificará el archivo hasta que pueda leerlo.";

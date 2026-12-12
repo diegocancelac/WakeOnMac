@@ -27,6 +27,11 @@ struct PanelView: View {
 
             MenuRowButton("Add Device…") { model.showEditor() }
                 .disabled(model.isReadOnly)
+            MenuRowButton("Refresh Status", shortcut: "R", isBusy: model.isRefreshing) {
+                model.refreshStatus()
+            }
+            .keyboardShortcut("r")
+            .disabled(!model.devices.contains { $0.ip != nil })
 
             Divider().padding(.vertical, 4)
 
@@ -35,6 +40,7 @@ struct PanelView: View {
         }
         .padding(6)
         .frame(width: 300)
+        .background(PanelOpenObserver { model.refreshStatus() })
     }
 
     @ViewBuilder

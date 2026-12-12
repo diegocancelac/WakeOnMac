@@ -6,11 +6,15 @@ import SwiftUI
 struct MenuRowButton: View {
     private let title: LocalizedStringKey
     private let shortcut: String?
+    private let isBusy: Bool
     private let action: () -> Void
 
-    init(_ title: LocalizedStringKey, shortcut: String? = nil, action: @escaping () -> Void) {
+    /// `isBusy` shows a small spinner, for example while a refresh runs.
+    init(_ title: LocalizedStringKey, shortcut: String? = nil, isBusy: Bool = false,
+         action: @escaping () -> Void) {
         self.title = title
         self.shortcut = shortcut
+        self.isBusy = isBusy
         self.action = action
     }
 
@@ -18,6 +22,12 @@ struct MenuRowButton: View {
         Button(action: action) {
             HStack {
                 Text(title)
+                if isBusy {
+                    ProgressView()
+                        .controlSize(.small)
+                        .scaleEffect(0.7)
+                        .frame(width: 14, height: 14)
+                }
                 Spacer()
                 if let shortcut {
                     Text(verbatim: "⌘\(shortcut)")

@@ -18,16 +18,23 @@ final class AppModel: ObservableObject {
     @Published private(set) var devices: [Device] = []
     @Published private(set) var loadFailure: DeviceRepository.RepositoryError?
     @Published private(set) var notice: Notice?
+    /// Last known status of each device. Kept between openings of the
+    /// panel, so it shows at once while a new round runs.
+    @Published private(set) var statuses: [Device.ID: DeviceStatus] = [:]
+    @Published private(set) var isRefreshing = false
 
     let windows = WindowPresenter()
 
     private var library: DeviceLibrary
     private let sender: any WakeSender
+    private let statusChecker: any StatusChecking
     private var noticeTask: Task<Void, Never>?
 
     init(repository: DeviceRepository = DeviceRepository(fileURL: AppModel.defaultFileURL()),
-         sender: any WakeSender = UDPWakeSender()) {
+         sender: any WakeSender = UDPWakeSender(),
+         statusChecker: any StatusChecking = StatusChecker()) {
         self.sender = sender
+        self.statusChecker = statusChecker
         library = DeviceLibrary(repository: repository)
         publishLibrary()
     }
@@ -38,8 +45,17 @@ final class AppModel: ObservableObject {
     // MARK: Devices
 
     func save(_ device: Device) throws {
+        let previous = library.devices.first { $0.id == device.id }
         try library.upsert(device)
+        if previous?.ip != device.ip || previous?.statusPort != device.statusPort {
+            statuses[device.id] = nil
+        }
         publishLibrary()
+    }
+
+    /// The status to show for `device`: `nil` while it has never been checked.
+    func status(of device: Device) -> DeviceStatus? {
+        device.ip == nil ? .unknown : statuses[device.id]
     }
 
     func delete(_ device: Device) {
@@ -68,6 +84,31 @@ final class AppModel: ObservableObject {
     private func publishLibrary() {
         devices = library.devices
         loadFailure = library.loadFailure
+        let ids = Set(devices.map(\.id))
+        statuses = statuses.filter { ids.contains($0.key) }
+    }
+
+    // MARK: Status
+
+    /// Starts a status round unless one is already running. Called each
+    /// time the panel opens and from Refresh Status; never on a timer.
+    @discardableResult
+    func refreshStatus() -> Task<Void, Never>? {
+        guard !isRefreshing else { return nil }
+        let devices = self.devices
+        guard devices.contains(where: { $0.ip != nil }) else { return nil }
+        isRefreshing = true
+        return Task { [weak self, statusChecker] in
+            let result = await statusChecker.check(devices)
+            guard let self else { return }
+            // Devices edited or removed during the round keep their state.
+            for device in devices {
+                guard let current = self.devices.first(where: { $0.id == device.id }),
+                      current.ip == device.ip, current.statusPort == device.statusPort else { continue }
+                self.statuses[device.id] = result[device.id]
+            }
+            self.isRefreshing = false
+        }
     }
 
     // MARK: Wake
