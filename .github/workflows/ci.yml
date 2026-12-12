@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     container: swift:6.0.3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run tests
         run: swift test
 
@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: write # publish the release on v* tags
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Select Xcode 16.2
         run: sudo xcode-select --switch /Applications/Xcode_16.2.app
       - name: Show toolchain
@@ -67,10 +67,12 @@ jobs:
       - name: Build DMG
         run: scripts/make-dmg.sh
       - name: Upload DMG
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.DMG_NAME }}
-          path: dist/*.dmg
+          # Upload the DMG as is, so it downloads without a zip around it.
+          # The artifact takes the file name.
+          archive: false
+          path: dist/${{ env.DMG_NAME }}.dmg
           if-no-files-found: error
           retention-days: 30
       - name: Publish release
