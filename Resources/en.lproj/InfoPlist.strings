@@ -1,0 +1,3 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+"NSLocalNetworkUsageDescription" = "WakeOnMac sends Wake-on-LAN packets to devices on your local network and checks whether they are on.";
