@@ -5,10 +5,31 @@ import Foundation
 import WakeCore
 
 enum HostNames {
-    /// Reverse DNS names, best effort: lookups still running when `timeout`
-    /// passes are left out of the result.
+    /// Names for the given hosts, best effort and within `timeout`. Three
+    /// sources are asked at the same time: mDNS (Macs, Linux, recent
+    /// Windows), NetBIOS (Windows) and reverse DNS (names the router knows).
+    /// mDNS wins, then NetBIOS, then DNS.
     static func lookup(_ addresses: [IPv4Address], timeout: Duration) async -> [IPv4Address: String] {
         guard !addresses.isEmpty else { return [:] }
+        async let mdns = runBlocking {
+            let id = UInt16.random(in: .min ... .max)
+            return UDPNameQuery.run(addresses, port: MDNSReverseQuery.port, timeout: timeout,
+                                    request: { MDNSReverseQuery.query(for: $0, id: id) },
+                                    parse: MDNSReverseQuery.parseResponse)
+        }
+        async let netbios = runBlocking {
+            let request = NetBIOSNodeStatus.request(id: UInt16.random(in: .min ... .max))
+            return UDPNameQuery.run(addresses, port: NetBIOSNodeStatus.port, timeout: timeout,
+                                    request: { _ in request },
+                                    parse: NetBIOSNodeStatus.parseResponse)
+        }
+        async let dns = reverseDNS(addresses, timeout: timeout)
+        return await dns.merging(netbios) { _, new in new }.merging(mdns) { _, new in new }
+    }
+
+    /// Reverse DNS through the system resolver. Lookups still running when
+    /// `timeout` passes are left out.
+    private static func reverseDNS(_ addresses: [IPv4Address], timeout: Duration) async -> [IPv4Address: String] {
         let results = Results()
         let group = DispatchGroup()
         for address in addresses {

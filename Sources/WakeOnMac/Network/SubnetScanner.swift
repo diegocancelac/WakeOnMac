@@ -14,8 +14,9 @@ protocol SubnetScanning: Sendable {
 
 /// Finds the devices that are on: pings every host of the local subnets at
 /// once, then reads the ARP table, which also lists hosts that ignore ping
-/// because the sweep made this Mac resolve their addresses. Takes about
-/// `pingTimeout + nameTimeout` at most.
+/// because the sweep made this Mac resolve their addresses, and finally
+/// asks for their names. Takes about `pingTimeout + nameTimeout` (2.5 s)
+/// at most.
 struct SubnetScanner: SubnetScanning {
     var pingTimeout: Duration = .milliseconds(1500)
     var nameTimeout: Duration = .seconds(1)
