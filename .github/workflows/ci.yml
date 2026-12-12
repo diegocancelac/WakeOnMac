@@ -29,7 +29,7 @@ jobs:
         run: swift test
 
   macos:
-    name: Tests (macOS)
+    name: Build (macOS)
     needs: linux-tests
     runs-on: macos-15
     steps:
@@ -40,3 +40,9 @@ jobs:
         run: swift --version
       - name: Run tests
         run: swift test
+      - name: Check localizations
+        run: |
+          plutil -lint Resources/*.lproj/*.strings
+          python3 scripts/check-localizations.py
+      - name: Build app
+        run: swift build -c release --product WakeOnMac
