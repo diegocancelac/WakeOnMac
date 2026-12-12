@@ -17,9 +17,6 @@
 
 <p align="center"><a href="README.md">Read in English</a></p>
 
-<!-- Captura: docs/panel.png, el panel abierto desde la barra de menús, con algunos equipos (nombres y direcciones inventados). -->
-![El panel de WakeOnMac en la barra de menús](docs/panel.png)
-
 ## Funciones
 
 - **Despertar con un clic.** Envía un paquete mágico de Wake-on-LAN a la dirección de broadcast del equipo.
@@ -28,6 +25,13 @@
 - **Nativa y ligera.** Una app de SwiftUI para la barra de menús, con los controles estándar de macOS. Con el panel cerrado no se ejecuta nada: ni temporizadores ni sondeos, 0 % de CPU.
 - **En español e inglés.**
 - **Abrir al iniciar sesión**, desde el panel.
+
+## Capturas
+
+<p align="center">
+  <img src="docs/panel.png" width="351" alt="El panel de WakeOnMac en la barra de menús">
+  <img src="docs/discovery.png" width="333" alt="La ventana Buscar equipos">
+</p>
 
 ## Requisitos
 
@@ -78,9 +82,6 @@ El paquete mágico siempre se envía a la dirección de broadcast, nunca a la IP
 Cada equipo tiene un menú (**…**) para editarlo o eliminarlo.
 
 ### Buscar equipos
-
-<!-- Captura: docs/discovery.png, la ventana Buscar equipos con algunos resultados (nombres y direcciones inventados). -->
-![La ventana Buscar equipos](docs/discovery.png)
 
 **Buscar equipos…** recorre tu red local durante unos tres segundos. Solo se encuentran los equipos encendidos, así que enciende el equipo antes de buscar o añádelo a mano. Los equipos ya guardados muestran el nombre que les pusiste.
 
